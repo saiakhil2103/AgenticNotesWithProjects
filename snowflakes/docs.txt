@@ -1,0 +1,246 @@
+SNOWFLAKES:
+
+Schema: a container for database objects such as tables, views, stored procedures, functions etc.
+
+Workbook:
+- Understand the interface. 
+- Create a new worksheet. (SQL Worksheet)
+- Worksheet is a place where we write our code. 
+- We can either provide the full path of table including database and schema name or we can select the database in workbook and directly provide table name in queries.
+- warehouses provide the compute power to execute the queries. 
+- permissions can be assigned to the roles and users can have access to multiple roles. 
+
+Snowflake Architecture:
+- cloud services: Brain of the system 
+Managing infrastructure, access control, security, optimiser, metadata etc.
+- query processing: muscle of the system. Performs MMP (Massive Parallel Processing)
+In the context of snowflake, warehouse is nothing but actual compute that is needed for processing the queries. 
+- storage: where we store the actual data. Data is stored in external cloud provider. 
+Example: If you select AWS, data is stored in S3 buckets. 
+Data is stored in hybrid columnar storage - saved in blobs. This allows for excellent compression and fast retrieval of columns during query execution.
+- Row storage is used for online transactional processing. Columnar storage is used in Online Analytical Processing where we perform tasks like data warehouse or aggregated reports.
+
+Warehouses:
+- warehouses provide the compute capacity. They are virtual compute instances or servers that are used to process the queries. 
+- Different sizes: XS (1 server), S(2), M(4), L(8), XL(16), 4XL(128)
+- snowflake offers multi-clustering. 
+
+Setting up warehouse:
+- role should be account sysadmin or admin or security admin to see the existing warehouses as other roles don't have the permission to view/create the warehouses.
+- select sysadmin role. 
+- creating a warehouse
+
+CREATE OR REPLACE WAREHOUSE SECOND_WAREHOUSE
+WITH 
+WAREHOUSE_SIZE = XSMALL
+AUTO_SUSPEND = 300
+SCALING_POLICY = "Economy"
+MIN_CLUSTER_COUNT = 1
+MAX_CLUSTER_COUNT = 3
+INITIALLY_SUSPENDED = TRUE
+COMMENT = "This is our second warehouse"
+
+- alter an existing warehouse 
+
+ALTER WAREHOUSE SECOND_WAREHOUSE RESUME;
+ALTER WAREHOUSE SECOND_WAREHOUSE SUSPEND;
+ALTER WAREHOUSE SECOND_WAREHOUSE SET WAREHOUSE_SIZE = "XSMALL";
+DROP WAREHOUSE SECOND_WAREHOUSE;
+
+Scaling Policies:
+- Standard: Favours starting additional warehouses. 
+- Economy: Favours conserving credits rather than starting additional warehouses. New cluster starts only if the system estimates there is enough query load to keep the cluster busy for at least 6 minutes. Shuts down after 5-6 consecutive successful checks. Each check will determine whether the load on the least-loaded cluster could be redistributed to other clusters. 
+ 
+Data Warehouse:
+- a database that combines data from different sources into one consumable database that can be used for reporting and data analysis. 
+- don't directly work on production database. Just extract the original data from databases. For transformations, use data integration layer. Then use access layer. 
+- data warehouse is only for analytical purposes.
+- We run ETL processes to combine data from different sources into one consumable database (data warehouse).
+- Layers: 
+Raw Layer: separate schema or separate database. (Staging area: extracting data from sources)
+Data Integration Layer (transforming the data)
+Access Layer (connecting to the data)
+
+Advantages of cloud:
+- no need to maintain servers, infrastructure, security, thinking about electricity, software/hardware upgrades. 
+- snowflakes is software as a service. We are responsible only for application like creating tables, databased etc. 
+- snowflakes is a cloud based platform used for wide range of data intensive tasks designed to handle vast amounts of data and deliver fast, efficient insights.
+
+
+Different editions in snowflakes:
+
+- Standard - all foundational features
+Complete DWH
+Automatic data encryption
+Time Travel upto 1 day
+Disaster recovery for 7 days beyond time travel 
+Network policies 
+Secure data share 
+Premier support 24/7
+
+- Enterprise - additional features like multi cluster warehousing 
+Multi cluster
+Time travel upto 90 days 
+Materialised views
+Search optimisation
+Column level security 
+
+- Business Critical - higher data protection for sensitive data
+Customer managed encryption
+
+- Virtual Private - highest level of security 
+Dedicated virtual servers and completely separate snowflake environment.
+Dedicated meta data store.
+
+Pricing: (Both compute and storage are decoupled)
+- pay only what you need
+- scalable and at affordable cloud price
+- pricing depends on the region/cloud provider
+- data transfer costs.
+
+Compute cost:
+- warehouses (Active): standard query processing
+- Cloud services: behind-the-scenes cloud service tasks
+- server less: search optimisation, snow pipe 
+- charged for active warehouses per hour 
+- Billed by second (minimum of 1 min)
+- Depending on the size of warehouse. 
+- charged in snowflake credits. 
+XS - 1 node - 1 credit consumed per hour
+S - 2 nodes - 2 credits consumed per hour
+M - 4 nodes  
+L - 8 nodes
+XL - 16 nodes
+- standard = $2/credit 
+- enterprise = $3/credit 
+- business critical = $4/credit and these can vary based on location. 
+
+Storage cost:
+- Monthly storage fees
+- based on average storage used in a month. Cost also depends on the location of cloud provider.
+- cost is calculated after data compression.
+
+Two types of storage:
+- on demand storage: pay only for what you use.
+- capacity storage: pay for defined capacity upfront. 
+
+- start with on demand storage pricing. Once you are sure about your usage use capacity storage.
+
+Data transfer: 
+- data ingress: data transfer into the snowflakes is free.
+- data egress: charged 
+- based on the cloud providers.
+- there will be costs for transferring data into different region or different cloud provider.
+ 
+Resource monitors:
+- control and monitor credit usage of warehouses and account. 
+
+Loading Data:
+
+1. Bulk loading
+- most frequent 
+- use warehouses
+- loading from stages
+- COPY command 
+- transformations possible
+
+2. Continuous loading
+- designed to load small volumes of data
+- automatically once they are added to stages
+- late results for analysis
+- Snowpipe (Serverless feature)
+
+Stages:
+- an object in snowflakes which tells us the location of data files where data can be loaded from.
+- it has some properties associated with it. 
+- Temporary holding area for data files before they're loaded into unloaded from the snowflakes tables.
+- stage contains all the necessary information to load data from an external source. 
+
+1. External stage 
+- aws s3 bucket 
+- google cloud platform
+- microsoft azure
+CREATE STAGE (URL, access_settings)
+
+2. Internal stage 
+- Local storage maintained by snowflakes.
+
+COPY COMMAND: for copying files or contents from external stage to snowflakes tables.
+- we can able to transform data in copy command. 
+
+Validation Mode: Allows us to validate data instead of copying the data. Return either number of rows if successful else return error.
+- No data is loaded. Data is loaded and list of errors are returned. We can specify number of rows to return if there are no errors.
+
+size_limit in copy command: specify maximum size of data loaded in that command (at least one file).
+- when threshold is exceeded, copy command stops loading.
+- note: first file is always completely loaded irrespective of size.
+
+return_failed_only option: specifies whether to return only the records that failed to load in the copy command.
+
+Truncatecolumns: specifies whether to truncate text strings that exceed the target column length.
+- true: strings are automatically truncated to a target column length
+- false: copy produces an error if a loaded string exceeds the target column length 
+
+Force option: specified to load all files, irrespective of whether they are loaded previously or not. 
+- leads to duplicated data in table.
+
+load_history: enables to retrieve the history of data loaded into tables using copy command. 
+
+
+Loading unstructured data:
+
+Step 1: create stage 
+Step 2: load raw data into separate table - has only 1 column of type VARIANT 
+Step 3: Analyse and parse - using functions and do some extractions. 
+Step 4: Flatten and load 
+
+
+Performance optimisation:
+
+- create dedicated virtual warehouses: separated according to workloads.
+- scaling up: for known patterns of high work load.
+- scaling out: dynamically for unknown patterns of workload
+- Maximise cache usage: automatic caching can be maximised.
+- cluster keys: for large tables. (Optimising data access)
+
+Scaling up: 
+- increasing the size of the virtual warehouses
+- more complex query.
+
+Scaling out:
+- using additional warehouses/multi cluster warehouses.
+- more concurrent users/queries.
+
+Caching:
+- automatic process to speed up the queries
+- if query is executed twice, results are cached and can be re-used
+What we can do?
+- ensure that similar queries go on the same warehouse.
+- example: team of data scientists run similar queries, so they should all use the same warehouse.
+
+Cluster Keys:
+- subset of rows to locate the data in micro-partitions.
+- for larger tables this improves the scan efficiency in our queries. (Multiple terabytes)
+- snowflakes automatically maintains these cluster keys.
+- columns that are used more in the where clause are frequent	ly used as the cluster key.
+
+snowpipe:
+- enables loading once a file appears in a bucket.
+- if data needs to be available immediately for analysis.
+- snow pipe uses server less features instead of warehouses.
+
+Setting up snow pipe:
+- create stage: to have the connection with external stage
+- create a copy command. 
+- test the above created copy command so that it works.
+- create a pipe that contains copy command definition.
+- set up s3 notification to trigger snowpipe.
+
+Error checking:
+- system$pipe_status(pipe_name)
+- validate_pipe_load(pipe_name, start_time)
+- information_schema.copy_history(table_name, start_time)
+
+
+
+

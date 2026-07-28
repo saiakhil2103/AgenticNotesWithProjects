@@ -1,0 +1,15 @@
+Python is a high-level, general-purpose programming language known for its simple and readable syntax. It is one of the most popular programming languages in the world and is widely used in:
+
+Web development (e.g., with frameworks like Django and Flask)
+Data analysis and visualization
+Artificial intelligence and machine learning
+Automation and scripting
+Scientific computing
+Desktop applications
+Cybersecurity and networking
+Why Python is popular
+Easy to learn and read
+Large ecosystem of libraries and tools
+Works on Windows, macOS, and Linux
+Strong community support
+Suitable for both beginners and professionals
