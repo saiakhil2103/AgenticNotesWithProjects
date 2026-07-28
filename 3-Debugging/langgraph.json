@@ -1,0 +1,8 @@
+{
+    "dependencies": ["."],
+    "graphs": {
+        "groq_agent": "./groq_agent.py:agent",
+        "groq_alternate_agent": "./groq_agent.py:alternate_agent"
+    },
+    "env": "../.env"
+}

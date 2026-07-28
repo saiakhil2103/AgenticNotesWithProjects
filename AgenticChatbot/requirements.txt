@@ -1,0 +1,9 @@
+langchain 
+langgraph 
+langchain_groq
+langchain_openai
+langchain_core
+langchain_community 
+faiss-cpu
+streamlit
+langchain-tavily
